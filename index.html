@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d2a">
+  <meta name="description" content="BOUNCE! — a poolside physics pinball game. Flipper, pop the buoys, collect five pearls and keep Momo bouncing.">
+  <title>BOUNCE! — Poolside Physics Pinball</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23152a72'/%3E%3Cpath d='M32 10l6.4 13.8 15 1.8-11 10.2 2.9 14.8L32 43.4 18.7 50.6 21.6 35.8l-11-10.2 15-1.8z' fill='%23ffc75a'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/figure.png" as="image">
+  <link rel="preload" href="assets/face.png" as="image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb-cyan"></span>
+    <span class="orb orb-coral"></span>
+    <span class="orb orb-violet"></span>
+    <span class="tile-grid"></span>
+    <span class="backdrop-word">BOUNCE</span>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="BOUNCE! home">
+        <span class="brand-badge"><img src="assets/face.png" alt="" width="440" height="440"></span>
+        <span class="brand-copy">
+          <span class="brand-kicker">Poolside pinball</span>
+          <span class="brand-logo">BOUNCE<span>!</span></span>
+        </span>
+      </a>
+
+      <div class="hud" aria-label="Game stats">
+        <div class="hud-cell hud-score">
+          <span class="hud-label">Score</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="hud-cell hud-best">
+          <span class="hud-label">Best</span>
+          <strong id="best">0</strong>
+        </div>
+        <div class="hud-cell hud-combo">
+          <span class="hud-label">Combo <em id="comboTag">×1</em></span>
+          <div class="combo-track" aria-hidden="true"><span id="comboFill"></span></div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound (M)">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 3.9V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.6 8.4a5.2 5.2 0 0 1 0 7.2M18.2 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 3.9V5.6L7.6 9.5H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+          <svg class="icon-resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="rail rail-left" aria-label="How to play">
+        <section class="card how-card">
+          <p class="card-kicker">How to play</p>
+          <h2>Keep her in play.</h2>
+          <ol class="steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <strong>Flip</strong>
+                <p><kbd>A</kbd><kbd>←</kbd> left · <kbd>D</kbd><kbd>→</kbd> right. Tap the table sides on touch.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <strong>Pop &amp; bounce</strong>
+                <p>Buoys kick back, slingshots launch, and every bounce stokes your combo.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <strong>Hunt the pearls</strong>
+                <p>Catch all five pearls to clear the level and bank a tide bonus.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="card score-card">
+          <p class="card-kicker">Score sheet</p>
+          <ul class="score-list">
+            <li><span>Pearl</span><b>+50</b></li>
+            <li><span>Pop buoy</span><b>+100</b></li>
+            <li><span>Slingshot</span><b>+25</b></li>
+            <li><span>All five pearls</span><b>+2,000 × level</b></li>
+          </ul>
+          <p class="score-note">Every hit raises the combo up to <b>×8</b>. Keep the run alive.</p>
+        </section>
+      </aside>
+
+      <section class="stage-column" aria-label="Game table">
+        <div class="cabinet" id="cabinet">
+          <span class="cabinet-bolt bolt-a" aria-hidden="true"></span>
+          <span class="cabinet-bolt bolt-b" aria-hidden="true"></span>
+          <span class="cabinet-bolt bolt-c" aria-hidden="true"></span>
+          <span class="cabinet-bolt bolt-d" aria-hidden="true"></span>
+          <canvas id="game" width="720" height="960" aria-label="Bounce pinball table. Use A and D or the arrow keys to flip."></canvas>
+
+          <div class="overlay is-visible" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+            <div class="overlay-panel" id="menuPanel">
+              <div class="menu-portrait">
+                <img src="assets/face.png" alt="Momo, the pearl diver figurine" width="440" height="440">
+              </div>
+              <p class="menu-kicker">Poolside pinball</p>
+              <h1 id="overlayTitle">BOUNCE<span>!</span></h1>
+              <p class="menu-copy">Flipper, pop the buoys and catch five pearls. Gravity does the rest.</p>
+              <button class="btn-primary" id="playBtn" type="button">
+                <span>Play</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+              </button>
+              <div class="menu-keys" aria-hidden="true">
+                <span><kbd>A</kbd><kbd>D</kbd> flip</span>
+                <i></i>
+                <span><kbd>Space</kbd> start</span>
+                <i></i>
+                <span><kbd>P</kbd> pause</span>
+              </div>
+            </div>
+
+            <div class="overlay-panel overlay-result" id="resultPanel" hidden>
+              <p class="menu-kicker" id="resultKicker">Run complete</p>
+              <h2 id="resultTitle">Nice bounce!</h2>
+              <div class="result-score">
+                <span>Final score</span>
+                <strong id="finalScore">0</strong>
+              </div>
+              <p class="result-best" id="finalBest">Best 0</p>
+              <div class="result-stats">
+                <span>Level <b id="finalLevel">1</b></span>
+                <span>Pearls <b id="finalPearls">0</b></span>
+              </div>
+              <button class="btn-primary" id="againBtn" type="button">
+                <span>Play again</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+              </button>
+            </div>
+
+            <div class="overlay-panel overlay-pause" id="pausePanel" hidden>
+              <p class="menu-kicker">Take a breather</p>
+              <h2>Paused</h2>
+              <p class="menu-copy">The buoys will wait.</p>
+              <button class="btn-primary" id="resumeBtn" type="button">
+                <span>Resume</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="flip-btn flip-left" id="flipLeft" type="button" aria-label="Left flipper (A or left arrow)">
+            <span class="flip-arrow" aria-hidden="true">◀</span>
+            <span class="flip-copy"><b>Left flip</b><kbd>A</kbd><kbd>←</kbd></span>
+          </button>
+          <div class="control-hint" aria-hidden="true">
+            <span class="hint-dot"></span>
+            <span>P to pause</span>
+          </div>
+          <button class="flip-btn flip-right" id="flipRight" type="button" aria-label="Right flipper (D or right arrow)">
+            <span class="flip-copy"><b>Right flip</b><kbd>D</kbd><kbd>→</kbd></span>
+            <span class="flip-arrow" aria-hidden="true">▶</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="rail rail-right" aria-label="Run details">
+        <section class="card diver-card">
+          <div class="diver-art" aria-hidden="true">
+            <span class="diver-ring"></span>
+            <img src="assets/figure.png" alt="" width="307" height="320">
+          </div>
+          <div class="diver-copy">
+            <p class="card-kicker">Your bouncer</p>
+            <h2>Momo</h2>
+            <p>Pearl diver. Part-time pinball. Always bounces back.</p>
+          </div>
+        </section>
+
+        <section class="card run-card">
+          <div class="run-row">
+            <div>
+              <p class="card-kicker">Current run</p>
+              <strong class="run-level">Level <span id="levelStat">1</span></strong>
+            </div>
+            <div class="ball-dots" id="ballDots" aria-label="3 drops remaining">
+              <span class="ball-dot is-full"></span>
+              <span class="ball-dot is-full"></span>
+              <span class="ball-dot is-full"></span>
+            </div>
+          </div>
+          <div class="run-pearls">
+            <span>Pearls</span>
+            <div class="pearl-pips" id="pearlPips" aria-label="0 of 5 pearls collected">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="save-row" id="saveRow">
+            <span class="save-pip"></span>
+            <span id="saveText">Ball save ready</span>
+          </div>
+        </section>
+
+        <p class="credit">Figurine photo: Mygoodmood (2019), edited as game art.</p>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Built with real-time 2D physics</span>
+      <span class="foot-dot"></span>
+      <span><kbd>M</kbd> sound</span>
+      <span class="foot-dot"></span>
+      <span><kbd>R</kbd> restart</span>
+    </footer>
+  </div>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
